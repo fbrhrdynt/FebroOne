@@ -170,8 +170,32 @@ function DevicePush() {
             : "Browser ini belum mendukung notifikasi push. Notifikasi tetap tersedia di ikon lonceng."}
         </p>
       )}
+      <PushPreview />
       <Status text={msg} error={error} />
     </Section>
+  );
+}
+
+/** Whether phone notifications show the reminder text (e.g. "Besok: Netflix Rp186.000 via BCA") or a generic line. */
+function PushPreview() {
+  const identity = useIdentity();
+  const q = useQueryClient();
+  const on = identity.data?.user?.preferences?.pushPreview !== false;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>();
+  async function toggle() {
+    setBusy(true); setError(undefined);
+    try { await store.api("/preferences/notifications", "PATCH", { pushPreview: !on }); await q.invalidateQueries({ queryKey: ["identity"] }); }
+    catch (e) { setError(e); } finally { setBusy(false); }
+  }
+  return (
+    <>
+      <label className="o-field" style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 10, marginTop: 12 }}>
+        <input type="checkbox" checked={on} disabled={busy || !identity.data} onChange={toggle} />
+        <span style={{ margin: 0 }}>Tampilkan isi pengingat di notifikasi HP (nama, nominal, tanggal). Bisa terlihat di layar kunci.</span>
+      </label>
+      {error ? <Status error={error} /> : null}
+    </>
   );
 }
 

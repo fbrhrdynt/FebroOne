@@ -49,7 +49,7 @@ export const kinds: Record<string, KindMeta> = {
   incomePlans: { label: "Rencana keuangan", plural: "Rencana keuangan", icon: Coins, area: "money", hidden: true },
   debts: { label: "Utang", plural: "Utang", icon: Landmark, area: "money", hidden: true },
   budgets: { label: "Anggaran", plural: "Anggaran", icon: Coins, area: "money", hidden: true },
-  bills: { label: "Tagihan", plural: "Tagihan", icon: Receipt, area: "money", hidden: true },
+  bills: { label: "Langganan", plural: "Langganan", icon: Receipt, area: "money", hidden: true },
   savings: { label: "Tabungan", plural: "Tabungan", icon: PiggyBank, area: "money", hidden: true },
   assets: { label: "Aset", plural: "Aset", icon: Landmark, area: "money", hidden: true },
   categories: { label: "Kategori", plural: "Kategori", icon: Tags, area: "money", hidden: true },

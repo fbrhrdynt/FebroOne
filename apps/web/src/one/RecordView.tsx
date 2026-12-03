@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, Pencil, Link2, Plus, Archive, RotateCcw, X, Paperclip, Wallet, Unlink } from "lucide-react";
 import { catalog, type RecordItem } from "../../../../packages/shared/catalog";
@@ -40,6 +40,8 @@ export default function RecordView() {
   const back = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate("/"));
   if (related.isPending) return <><div className="o-skel" style={{ height: 100 }} /><div className="o-skel" /><div className="o-skel" /></>;
   if (related.error || !related.data) return <><button className="o-back" onClick={back}><ChevronLeft size={18} /> Kembali</button><ErrorNote error={related.error || "Record tidak ditemukan"} /></>;
+  // Subscriptions have their own screen with pay / stop actions.
+  if (related.data.record.kind === "bills") return <Navigate to={`/bills?open=${related.data.record.id}`} replace />;
   return <Detail data={related.data} index={index} back={back} />;
 }
 

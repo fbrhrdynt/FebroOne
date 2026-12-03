@@ -9,8 +9,10 @@ import {
   debtSchema,
   nextOccurrence,
   dueNotifications,
+  localDay,
 } from "../../../packages/shared/domain";
 import type { RecordItem } from "../../../packages/shared/catalog";
+import { billReminder } from "../../../packages/shared/bills";
 export const trial = import.meta.env.VITE_TRIAL === "true";
 export class LocalDB extends Dexie {
   records!: Table<RecordItem, string>;
@@ -520,7 +522,12 @@ export async function notifications() {
   if (!trial) return api("/notifications");
   const rs = await records();
   const read = await getState("readNotifications", []);
-  return dueNotifications(rs).map((n) => ({
+  const today = localDay(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone);
+  const bills = rs.filter((r) => r.kind === "bills" && !r.archivedAt).flatMap((r) => {
+    const n = billReminder(r, today);
+    return n ? [{ id: n.id, recordId: r.id, title: n.title, kind: "bill", due: n.due, overdue: n.daysLeft < 0 }] : [];
+  });
+  return [...dueNotifications(rs), ...bills].map((n) => ({
     ...n,
     record_id: n.recordId,
     read_at: read.includes(n.id) ? new Date().toISOString() : null,

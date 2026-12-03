@@ -1,6 +1,7 @@
 import Decimal from "decimal.js";
 import { z } from "zod";
 import { catalog, type RecordItem } from "./catalog";
+import { validReminderDays } from "./bills";
 export const id = z.string().uuid();
 export const money = z
   .string()
@@ -72,6 +73,12 @@ export function validateRecord(raw: unknown) {
     throw new Error("Waktu selesai sebelum mulai");
   if (r.kind === "tasks" && Number(r.data.progress) > 100)
     throw new Error("Progres maksimal 100");
+  if (r.kind === "bills") {
+    if (r.data.reminderDays !== undefined && r.data.reminderDays !== "" && !validReminderDays(r.data.reminderDays))
+      throw new Error("Pengingat harus berupa angka hari 0–30, dipisah koma");
+    if (r.data.billingDay !== undefined && r.data.billingDay !== "" && !(Number.isInteger(Number(r.data.billingDay)) && Number(r.data.billingDay) >= 1 && Number(r.data.billingDay) <= 31))
+      throw new Error("Tanggal tagih harus 1–31");
+  }
   if (r.kind === "budgets") {
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(String(r.data.month)))
       throw new Error("Bulan harus YYYY-MM");
@@ -293,6 +300,8 @@ export function streak(
 }
 export function dueNotifications(records: RecordItem[], now = new Date()) {
   return records.flatMap((r) => {
+    // Bills have their own H-n reminders (see bills.ts).
+    if (r.kind === "bills") return [];
     let due = r.data.due || r.data.expiry;
     if (r.kind === "events")
       due = new Date(

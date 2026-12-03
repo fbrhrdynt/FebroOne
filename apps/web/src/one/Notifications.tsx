@@ -1,19 +1,20 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, BellRing, CalendarClock, CheckCheck, Landmark, Zap, X, Circle, CircleCheck, Trash2 } from "lucide-react";
+import { Bell, BellRing, CalendarClock, CheckCheck, Landmark, Zap, X, Circle, CircleCheck, Trash2, Repeat } from "lucide-react";
 import * as store from "../store";
 import { kindMeta } from "./kinds";
 import { Segmented, Empty, ErrorNote, PageHead, cx } from "./ui";
 import { todayKey, dayKey, addDays } from "./data";
 
-export type Notice = { id: string; title: string; record_id: string | null; record_kind: string | null; read_at: string | null; created_at: string; kind: "debt" | "reminder" | "automation" | "due" };
+export type Notice = { id: string; title: string; record_id: string | null; record_kind: string | null; read_at: string | null; created_at: string; kind: "debt" | "bill" | "reminder" | "automation" | "due" };
 
 export const useNotifications = () =>
   useQuery<Notice[]>({ queryKey: ["notifications"], queryFn: () => store.api("/notifications?limit=200"), refetchInterval: 60_000 });
 
 const kindInfo: Record<Notice["kind"], { label: string; icon: any; tint: string }> = {
   debt: { label: "Cicilan", icon: Landmark, tint: "var(--warn)" },
+  bill: { label: "Langganan", icon: Repeat, tint: "var(--c-money)" },
   reminder: { label: "Pengingat", icon: BellRing, tint: "var(--c-today)" },
   automation: { label: "Otomasi", icon: Zap, tint: "var(--c-notes)" },
   due: { label: "Jatuh tempo", icon: CalendarClock, tint: "var(--c-work)" },
@@ -34,7 +35,7 @@ function group(iso: string) {
   if (d >= addDays(t, -6)) return "Minggu ini";
   return "Lebih lama";
 }
-export const noticeLink = (n: Notice) => (n.kind === "debt" ? "/debts" : n.record_id ? `/r/${n.record_id}` : null);
+export const noticeLink = (n: Notice) => (n.kind === "debt" ? "/debts" : n.kind === "bill" && n.record_id ? `/bills?open=${n.record_id}` : n.record_id ? `/r/${n.record_id}` : null);
 
 /** The full notification centre: used in the bell sheet and on /notifications. */
 export function NotificationCenter({ onNavigate, compact = false }: { onNavigate?: () => void; compact?: boolean }) {

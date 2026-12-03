@@ -15,6 +15,7 @@ import Notes from "./Notes";
 import Life from "./Life";
 import RecordView from "./RecordView";
 import Debts from "./Debts";
+import Bills from "./Bills";
 import SettingsPage from "./Settings";
 import NotificationsPage, { NotificationCenter, useNotifications } from "./Notifications";
 import { MoneyNav, moneyKinds, isMoneyPath } from "./MoneyNav";
@@ -38,7 +39,7 @@ const kindHome: Record<string, string> = {
   habits: "/life/habits", habitEntries: "/life/habits", goals: "/life/goals", milestones: "/life/goals",
   wellness: "/life/journal", reviews: "/life/journal", activities: "/life/journal",
   importantDates: "/life/dates", travel: "/life/travel", events: "/calendar", reminders: "/work/tasks",
-  debts: "/debts", incomePlans: "/finance/plans",
+  debts: "/debts", incomePlans: "/finance/plans", bills: "/bills",
 };
 /** Money screens share one sub-navigation that never disappears. */
 const Money = ({ children }: { children: React.ReactNode }) => <><MoneyNav /><div className="o-legacy o-money">{children}</div></>;
@@ -172,6 +173,7 @@ function Shell() {
                   <Route path="/finance/new/:action" element={<Money><Finance /></Money>} />
                   <Route path="/finance/plans" element={<Money><FinancePlan /></Money>} />
                   <Route path="/debts" element={<><MoneyNav /><Debts /></>} />
+                  <Route path="/bills" element={<><MoneyNav /><Bills /></>} />
                   <Route path="/debts/new/:action" element={<Money><Finance /></Money>} />
                   <Route path="/records/:kind" element={<RecordsRoute />} />
                   <Route path="/records/:kind/new" element={<div className="o-legacy"><RecordPage edit /></div>} />

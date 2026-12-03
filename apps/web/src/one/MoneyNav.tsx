@@ -6,12 +6,12 @@ export const moneyTabs = [
   { to: "/debts", label: "Utang", match: (p: string) => p.startsWith("/debts") },
   { to: "/finance/plans", label: "Rencana", match: (p: string) => p.startsWith("/finance/plans") },
   { to: "/records/budgets", label: "Anggaran", match: (p: string) => p.startsWith("/records/budgets") },
-  { to: "/records/bills", label: "Tagihan", match: (p: string) => p.startsWith("/records/bills") },
+  { to: "/bills", label: "Langganan", match: (p: string) => p.startsWith("/bills") || p.startsWith("/records/bills") },
   { to: "/records/savings", label: "Tabungan", match: (p: string) => p.startsWith("/records/savings") },
   { to: "/records/assets", label: "Aset", match: (p: string) => p.startsWith("/records/assets") },
   { to: "/records/categories", label: "Kategori", match: (p: string) => p.startsWith("/records/categories") },
 ];
-export const moneyKinds = ["budgets", "bills", "savings", "assets", "categories"];
+export const moneyKinds = ["budgets", "savings", "assets", "categories"];
 export const isMoneyPath = (p: string) => moneyTabs.some((t) => t.match(p));
 
 export function MoneyNav() {

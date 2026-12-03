@@ -1,3 +1,4 @@
+import { runBillReminders } from "./bills";
 import { runPush } from "./push";
 import { database } from "./db";
 import { makeApp, runAutomation } from "./app";
@@ -24,12 +25,20 @@ let running = false;
 const timer = setInterval(async () => {
   if (running) return;
   running = true;
+  // Each job runs on its own so one failure never blocks the others (or the push that follows).
   try {
-    await runAutomation(db);
-    await runDebtReminders(db);
-    await runPush(db);
-  } catch {
-    console.error("Scheduled rules failed; retry next minute");
+    for (const [name, job] of [
+      ["automation", () => runAutomation(db)],
+      ["debt reminders", () => runDebtReminders(db)],
+      ["bill reminders", () => runBillReminders(db)],
+      ["push", () => runPush(db)],
+    ] as const) {
+      try {
+        await job();
+      } catch (e: any) {
+        console.error(`Scheduled ${name} failed; retry next minute: ${String(e?.cause?.message || e?.message || e).slice(0, 300)}`);
+      }
+    }
   } finally {
     running = false;
   }

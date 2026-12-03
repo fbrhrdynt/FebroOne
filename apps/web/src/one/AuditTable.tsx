@@ -6,6 +6,7 @@ import { ErrorNote } from "./ui";
 import { tz } from "./data";
 
 const actionLabel: Record<string, string> = {
+  "bill.rollover": "Tagihan diperpanjang otomatis",
   "auth.login": "Masuk dengan kata sandi", "auth.login.passkey": "Masuk dengan passkey", "auth.recover": "Pemulihan akun",
   "auth.passkey.register": "Passkey ditambahkan", "auth.passkey.remove": "Passkey dihapus",
   "record.create": "Membuat data", "record.update": "Mengubah data", "record.archive": "Mengarsipkan data",

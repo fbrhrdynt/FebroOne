@@ -8,6 +8,8 @@ import {
   eventsOn, upcomingDates, dueInstallments, monthTotals, rupiah, isDone, taskDue, taskProgress, byId, recordHref,
 } from "./data";
 import { Section, Row, KindIcon, Chip, Check, Empty, Stat, cx } from "./ui";
+import { billStatus, daysBetween } from "../../../../packages/shared/bills";
+const isAutoPay = (r: RecordItem) => !!r.data.autoPay;
 import { priorityLabel } from "./kinds";
 import * as store from "../store";
 
@@ -105,6 +107,10 @@ export default function Today() {
   const entries = all.filter((r) => r.kind === "habitEntries");
   const habitsDone = habits.filter((h) => entries.some((e) => e.data.habitId === h.id && e.data.date === today)).length;
   const installments = useMemo(() => dueInstallments(finance.data, today, 7), [finance.data, today]);
+  const bills = useMemo(() => all.filter((r) => r.kind === "bills" && !r.archivedAt && billStatus(r.data) !== "Cancelled" && r.data.due)
+    .map((r) => ({ r, due: String(r.data.due).slice(0, 10), left: daysBetween(today, String(r.data.due).slice(0, 10)) }))
+    .filter((b) => b.left <= 3 && !(b.left < 0 && isAutoPay(b.r)))
+    .sort((a, b) => a.due.localeCompare(b.due)), [all, today]);
   const totals = monthTotals(finance.data);
   const ahead = useMemo(() => {
     const out: { date: string; node: React.ReactNode; key: string }[] = [];
@@ -194,6 +200,15 @@ export default function Today() {
               <Stat label="Masuk bulan ini" value={rupiah(totals.income, true)} tone="var(--c-money)" />
               <Stat label="Keluar bulan ini" value={rupiah(totals.expense, true)} />
             </div>
+            {bills.length > 0 && (
+              <div className="o-list" style={{ marginBottom: installments.length ? 10 : 0 }}>
+                {bills.map((b) => (
+                  <Row key={b.r.id} to={`/bills?open=${b.r.id}`} icon={<KindIcon kind="bills" />} title={b.r.title}
+                    meta={<><span className={cx("o-tag", b.left < 0 ? "danger" : "warn")}>{b.left < 0 ? "Lewat · " : ""}{relDay(b.due)}</span>{b.r.data.paymentMethod ? <span>{String(b.r.data.paymentMethod)}</span> : null}</>}
+                    trailing={<span className="o-trailing">{b.r.data.amount ? rupiah(b.r.data.amount) : ""}</span>} />
+                ))}
+              </div>
+            )}
             {installments.length > 0 && (
               <div className="o-list">
                 {installments.map((i) => (
