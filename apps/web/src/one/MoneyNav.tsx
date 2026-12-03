@@ -17,6 +17,8 @@ export const isMoneyPath = (p: string) => moneyTabs.some((t) => t.match(p));
 export function MoneyNav() {
   const { pathname } = useLocation();
   return (
+    // The bar is a full-width, opaque strip so scrolled content never shows around the rounded pill row.
+    <div className="o-money-bar">
     <nav className="o-seg o-money-nav" aria-label="Menu uang">
       {moneyTabs.map((t) => (
         <NavLink key={t.to} to={t.to} role="tab" aria-selected={t.match(pathname)} className={t.match(pathname) ? "on" : ""}
@@ -25,5 +27,6 @@ export function MoneyNav() {
         </NavLink>
       ))}
     </nav>
+    </div>
   );
 }
