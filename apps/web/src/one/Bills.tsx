@@ -327,7 +327,7 @@ function BillForm({ bill, onClose }: { bill: RecordItem | null; onClose: () => v
         </label>
         <div className="o-form-row">
           <label className="o-field"><span>Kategori</span><input className="o-input" value={category} onChange={(e) => setCategory(e.target.value)} maxLength={80} /></label>
-          <label className="o-field"><span>Link berhenti langganan (opsional)</span>
+          <label className="o-field"><span>Link berhenti (opsional)</span>
             <input className="o-input" type="url" value={cancelUrl} onChange={(e) => setCancelUrl(e.target.value)} placeholder="https://…" /></label>
         </div>
         <label className="o-field"><span>Catatan</span><textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Contoh: akun keluarga, dibagi 4 orang" /></label>

@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useEffect, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Link } from "react-router-dom";
 import { Check as CheckIcon, ChevronRight, X } from "lucide-react";
@@ -9,14 +10,47 @@ const recordHref = (r: { id: string }) => `/r/${r.id}`;
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
+/**
+ * On phones the on-screen keyboard shrinks the visual viewport but not the layout viewport, so a sheet pinned
+ * to the bottom ends up behind the keyboard (iOS Safari / home-screen apps). Track the keyboard height and the
+ * visible height, and keep the focused field in view.
+ */
+function useKeyboardInset(active: boolean) {
+  const [inset, setInset] = useState({ kb: 0, vh: 0 });
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!active || !vv) return;
+    const update = () => {
+      const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      setInset({ kb: kb > 60 ? kb : 0, vh: Math.round(vv.height) });
+    };
+    update();
+    vv.addEventListener("resize", update);
+    vv.addEventListener("scroll", update);
+    return () => { vv.removeEventListener("resize", update); vv.removeEventListener("scroll", update); };
+  }, [active]);
+  return inset;
+}
+const typing = (el: EventTarget | null) =>
+  el instanceof HTMLElement && (el.tagName === "TEXTAREA" || el.isContentEditable ||
+    (el.tagName === "INPUT" && !["checkbox", "radio", "file", "button", "submit", "range", "color"].includes((el as HTMLInputElement).type)));
+
 export function Sheet({ open, onOpenChange, title, children, wide = false }: {
   open: boolean; onOpenChange: (v: boolean) => void; title: string; children: React.ReactNode; wide?: boolean;
 }) {
+  const { kb, vh } = useKeyboardInset(open);
+  const onFocus = (e: React.FocusEvent) => {
+    const el = e.target;
+    if (!typing(el)) return;
+    // Wait for the keyboard to finish sliding in, then centre the field in what is left of the sheet.
+    window.setTimeout(() => (el as HTMLElement).scrollIntoView({ block: "center", behavior: "smooth" }), 320);
+  };
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="o-overlay" />
-        <Dialog.Content className={cx("o-sheet", wide && "wide")} aria-describedby={undefined}>
+        <Dialog.Content className={cx("o-sheet", wide && "wide", kb > 0 && "kb")} aria-describedby={undefined} onFocus={onFocus}
+          style={kb > 0 ? ({ "--kb": `${kb}px`, "--vvh": `${vh}px` } as React.CSSProperties) : undefined}>
           <div className="o-sheet-grip" aria-hidden />
           <header className="o-sheet-head">
             <Dialog.Title>{title}</Dialog.Title>
